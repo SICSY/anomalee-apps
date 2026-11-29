@@ -20,17 +20,52 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>anomalee — matcha & coffee</title>
+        <title>anomalee — matcha &amp; coffee bar</title>
         <meta name="description" content={site.description} />
-        <meta name="theme-color" content="#120e0b" />
+        <meta
+          name="keywords"
+          content="anomalee, matcha, coffee bar, ceremonial matcha, kopi susu, Majalengka, Rajagaluh Lor, cafe"
+        />
+        <meta name="author" content="ANOMALEE" />
         <meta name="robots" content="index,follow" />
-        <meta property="og:title" content="anomalee — matcha & coffee" />
+        <meta property="og:site_name" content="anomalee" />
+        <meta property="og:locale" content="id_ID" />
+        <meta property="og:title" content="anomalee — matcha & coffee bar" />
         <meta property="og:description" content={site.description} />
         <meta property="og:type" content="website" />
         <meta property="og:image" content="/asset/Matcha-Latte.png" />
+        <meta property="og:image:alt" content="ANOMALEE — Matcha & Coffee Bar" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="anomalee — matcha & coffee" />
+        <meta name="twitter:title" content="anomalee — matcha & coffee bar" />
         <meta name="twitter:description" content={site.description} />
+        <meta name="twitter:image" content="/asset/Matcha-Latte.png" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "CafeOrCoffeeShop",
+              name: site.displayName,
+              description: site.description,
+              image: "/asset/Matcha-Latte.png",
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: site.location.address,
+                addressLocality: "Rajagaluh Lor",
+                addressRegion: "Jawa Barat",
+                postalCode: "45472",
+                addressCountry: "ID",
+              },
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: site.location.lat,
+                longitude: site.location.lng,
+              },
+              openingHours: "Mo-Su 12:00-21:00",
+              sameAs: [site.location.instagramUrl],
+            }),
+          }}
+        />
       </Head>
 
       <a

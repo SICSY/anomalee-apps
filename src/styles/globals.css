@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-Rajagaluh Lor);
+  --font-sans: var(--font-jakarta);
   --font-display: var(--font-bricolage);
   --font-mono: var(--font-mono);
 
@@ -29,7 +29,7 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-Rajagaluh Lor), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   overflow-x: clip;
   text-rendering: optimizeLegibility;
 }
