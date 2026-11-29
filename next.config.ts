@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
+  poweredByHeader: false,
   reactCompiler: true,
   turbopack: {
     rules: {
