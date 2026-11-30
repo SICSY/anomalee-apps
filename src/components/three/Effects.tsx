@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Bloom, ChromaticAberration, DepthOfField, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
-import { BlendFunction } from "postprocessing";
+import { BlendFunction, type ChromaticAberrationEffect } from "postprocessing";
 import * as THREE from "three";
 import { SpiralZoom, type SpiralZoomEffectImpl } from "@/components/three/SpiralZoomEffect";
 import { sceneState } from "@/lib/sceneState";
@@ -11,7 +11,7 @@ import { getTuning, useSceneTuning } from "@/lib/tuningStore";
 
 export function Effects() {
   const tuning = useSceneTuning();
-  const chromaRef = useRef<any>(null);
+  const chromaRef = useRef<ChromaticAberrationEffect>(null);
   const spiralRef = useRef<SpiralZoomEffectImpl>(null);
   const offsetVec = useMemo(() => new THREE.Vector2(0.001, 0.001), []);
   const smoothFocusPos = useMemo(() => new THREE.Vector3(sceneState.x, sceneState.y, sceneState.z), []);

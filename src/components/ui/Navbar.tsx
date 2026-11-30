@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent } from "react";
+import Image from "next/image";
 import { registerGsap, ScrollTrigger } from "@/lib/gsap";
 import { site } from "@/lib/site";
 import { getLenis } from "@/components/animation/SmoothScroll";
@@ -34,7 +35,7 @@ export function Navbar() {
     <header className={cn("fixed inset-x-0 top-0 z-50 transition-all duration-500", scrolled ? "border-b border-cream/12 bg-ink/85 backdrop-blur-md" : "border-b border-transparent bg-transparent")}>
       <nav className='mx-auto flex w-full max-w-[1600px] items-center justify-between px-5 py-4 md:px-10 md:py-5'>
         <a href='#hero' onClick={(event) => handleAnchor(event, "#hero")} data-cursor='top' className='flex items-center gap-2.5'>
-          <img src='/icon.svg' alt='ANOMALEE logo' width={24} height={24} className='h-6 w-6 rounded-md' />
+          <Image src='/icon.svg' alt='ANOMALEE logo' width={24} height={24} className='h-6 w-6 rounded-md' />
           <span className='font-display text-xl font-bold tracking-[-0.04em] text-cream md:text-2xl'>ANOMALEE</span>
           <span className='text-xs tracking-[0.14em] text-cream/55'>喫茶店</span>
         </a>

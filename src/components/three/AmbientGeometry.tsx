@@ -183,13 +183,7 @@ type LeafSeed = {
   scale: number;
 };
 
-export function AmbientGeometry({
-  reducedMotion,
-  mobile,
-}: {
-  reducedMotion: boolean;
-  mobile: boolean;
-}) {
+export function AmbientGeometry({ reducedMotion, mobile }: { reducedMotion: boolean; mobile: boolean }) {
   const beamRef = useRef<THREE.Mesh>(null);
   const poolRef = useRef<THREE.Mesh>(null);
   const leavesRef = useRef<THREE.InstancedMesh>(null);
@@ -299,11 +293,7 @@ export function AmbientGeometry({
     };
     for (let i = 0; i < leafCount; i += 1) {
       items.push({
-        basePos: [
-          (rand() - 0.5) * 9.0,
-          (rand() - 0.35) * 4.5,
-          -1.2 - rand() * 2.8,
-        ],
+        basePos: [(rand() - 0.5) * 9.0, (rand() - 0.35) * 4.5, -1.2 - rand() * 2.8],
         rot: [rand() * Math.PI, rand() * Math.PI, rand() * Math.PI],
         speed: 0.25 + rand() * 0.35,
         phase: rand() * Math.PI * 2,
@@ -324,8 +314,10 @@ export function AmbientGeometry({
   const rayOrigin = useMemo(() => new THREE.Vector3(), []);
   const rayDir = useMemo(() => new THREE.Vector3(), []);
   const leafRepelOffsets = useMemo(() => new Float32Array(leafCount * 3), [leafCount]);
+  const matsRef = useRef({ beamMat, poolMat, dustMat });
 
   useEffect(() => {
+    matsRef.current = { beamMat, poolMat, dustMat };
     return () => {
       beamMat.dispose();
       poolMat.dispose();
@@ -339,17 +331,15 @@ export function AmbientGeometry({
   useFrame((state, delta) => {
     const t = reducedMotion ? 0 : state.clock.elapsedTime;
     const smoothing = 1 - Math.exp(-delta * 3.0);
+    const { beamMat: bm, poolMat: pm, dustMat: dm } = matsRef.current;
 
     targetColor.set(sceneState.glow);
-    (poolMat.uniforms.uColor.value as THREE.Color).lerp(targetColor, smoothing);
-    (beamMat.uniforms.uColor.value as THREE.Color).lerp(
-      warmBeamColor.clone().lerp(targetColor, 0.22),
-      smoothing,
-    );
+    (pm.uniforms.uColor.value as THREE.Color).lerp(targetColor, smoothing);
+    (bm.uniforms.uColor.value as THREE.Color).lerp(warmBeamColor.clone().lerp(targetColor, 0.22), smoothing);
 
-    beamMat.uniforms.uTime.value = t;
-    poolMat.uniforms.uTime.value = t;
-    dustMat.uniforms.uTime.value = t;
+    bm.uniforms.uTime.value = t;
+    pm.uniforms.uTime.value = t;
+    dm.uniforms.uTime.value = t;
 
     // Aim volumetric cone from overhead spotlight [2.8, 5.8, 3.2] to cup
     if (beamRef.current) {
@@ -372,41 +362,19 @@ export function AmbientGeometry({
       const hasPointer = !mobile && !reducedMotion;
       if (hasPointer) {
         rayOrigin.copy(state.camera.position);
-        rayDir
-          .set(sceneState.pointerX, -sceneState.pointerY, 0.5)
-          .unproject(state.camera)
-          .sub(rayOrigin)
-          .normalize();
+        rayDir.set(sceneState.pointerX, -sceneState.pointerY, 0.5).unproject(state.camera).sub(rayOrigin).normalize();
       }
 
       for (let i = 0; i < leafSeeds.length; i += 1) {
         const s = leafSeeds[i];
         const driftX = Math.sin(t * s.speed + s.phase) * 0.35;
         const driftY = Math.cos(t * s.speed * 0.8 + s.phase) * 0.25;
-        leafPos.set(
-          s.basePos[0] + driftX,
-          s.basePos[1] + driftY,
-          s.basePos[2],
-        );
+        leafPos.set(s.basePos[0] + driftX, s.basePos[1] + driftY, s.basePos[2]);
 
-        const repelMag = updatePointerRepulsion(
-          i,
-          leafPos,
-          leafRepelOffsets,
-          rayOrigin,
-          rayDir,
-          hasPointer,
-          delta,
-          1.75,
-          1.25,
-        );
+        const repelMag = updatePointerRepulsion(i, leafPos, leafRepelOffsets, rayOrigin, rayDir, hasPointer, delta, 1.75, 1.25);
 
         dummy.position.copy(leafPos);
-        dummy.rotation.set(
-          s.rot[0] + t * s.speed * 0.6 + repelMag * 1.4,
-          s.rot[1] + t * s.speed * 0.4 + repelMag * 1.0,
-          s.rot[2] + Math.sin(t * 0.5 + s.phase) * 0.3,
-        );
+        dummy.rotation.set(s.rot[0] + t * s.speed * 0.6 + repelMag * 1.4, s.rot[1] + t * s.speed * 0.4 + repelMag * 1.0, s.rot[2] + Math.sin(t * 0.5 + s.phase) * 0.3);
         dummy.scale.setScalar(s.scale);
         dummy.updateMatrix();
         leavesRef.current.setMatrixAt(i, dummy.matrix);
@@ -423,13 +391,7 @@ export function AmbientGeometry({
       </mesh>
 
       {/* Soft caustic/light pool on cyclorama floor under the cup */}
-      <mesh
-        ref={poolRef}
-        position={[sceneState.x, -1.23, sceneState.z]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={poolMat}
-        renderOrder={1}
-      >
+      <mesh ref={poolRef} position={[sceneState.x, -1.23, sceneState.z]} rotation={[-Math.PI / 2, 0, 0]} material={poolMat} renderOrder={1}>
         <planeGeometry args={[3.4, 3.4]} />
       </mesh>
 

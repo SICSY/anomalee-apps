@@ -490,6 +490,22 @@ export function Cup({ reducedMotion, mobile }: { reducedMotion: boolean; mobile:
     };
   }, [cupMaterial, iceMaterial, dropletMaterial, steamMaterial, steamGeo]);
 
+  const shaderRefs = useRef({
+    liquidUniforms,
+    foamUniforms,
+    dropletMaterial,
+    steamMaterial,
+  });
+
+  useEffect(() => {
+    shaderRefs.current = {
+      liquidUniforms,
+      foamUniforms,
+      dropletMaterial,
+      steamMaterial,
+    };
+  }, [liquidUniforms, foamUniforms, dropletMaterial, steamMaterial]);
+
   useFrame((state, delta) => {
     const group = groupRef.current;
     const inner = innerRef.current;
@@ -544,39 +560,46 @@ export function Cup({ reducedMotion, mobile }: { reducedMotion: boolean; mobile:
     targetSecondary.set(sceneState.liquidSecondary);
     targetFoam.set(sceneState.foamColor);
 
-    liquidUniforms.uTime.value = time;
-    liquidUniforms.uStir.value = lerp(liquidUniforms.uStir.value, sceneState.stirEnergy, smoothing);
-    liquidUniforms.uTilt.value.x = lerp(
-      liquidUniforms.uTilt.value.x,
+    const {
+      liquidUniforms: lu,
+      foamUniforms: fu,
+      dropletMaterial: dropMat,
+      steamMaterial: stMat,
+    } = shaderRefs.current;
+
+    lu.uTime.value = time;
+    lu.uStir.value = lerp(lu.uStir.value, sceneState.stirEnergy, smoothing);
+    lu.uTilt.value.x = lerp(
+      lu.uTilt.value.x,
       sceneState.pointerX * 0.5 + velocityTilt * 2.2,
       smoothing,
     );
-    liquidUniforms.uTilt.value.y = lerp(
-      liquidUniforms.uTilt.value.y,
+    lu.uTilt.value.y = lerp(
+      lu.uTilt.value.y,
       sceneState.pointerY * 0.5,
       smoothing,
     );
-    liquidUniforms.uPrimary.value.lerp(targetPrimary, colorSmoothing);
-    liquidUniforms.uSecondary.value.lerp(targetSecondary, colorSmoothing);
-    liquidUniforms.uFoamColor.value.lerp(targetFoam, colorSmoothing);
+    lu.uPrimary.value.lerp(targetPrimary, colorSmoothing);
+    lu.uSecondary.value.lerp(targetSecondary, colorSmoothing);
+    lu.uFoamColor.value.lerp(targetFoam, colorSmoothing);
 
-    foamUniforms.uTime.value = time;
-    foamUniforms.uStir.value = liquidUniforms.uStir.value;
-    foamUniforms.uFoamColor.value.lerp(targetFoam, colorSmoothing);
-    foamUniforms.uPrimary.value.lerp(targetPrimary, colorSmoothing);
+    fu.uTime.value = time;
+    fu.uStir.value = lu.uStir.value;
+    fu.uFoamColor.value.lerp(targetFoam, colorSmoothing);
+    fu.uPrimary.value.lerp(targetPrimary, colorSmoothing);
 
     // Droplet material: update time + tint by drink secondary (what shows through)
-    if ((dropletMaterial as THREE.ShaderMaterial).uniforms) {
-      const dm = dropletMaterial as THREE.ShaderMaterial;
+    if ((dropMat as THREE.ShaderMaterial).uniforms) {
+      const dm = dropMat as THREE.ShaderMaterial;
       dm.uniforms.uTime.value = time;
       (dm.uniforms.uBgColor.value as THREE.Color).lerp(targetSecondary, colorSmoothing * 0.4);
     }
 
     // Steam
-    if (steamMaterial.uniforms) {
-      steamMaterial.uniforms.uTime.value = time;
+    if (stMat.uniforms) {
+      stMat.uniforms.uTime.value = time;
       // Tint steam based on drink
-      (steamMaterial.uniforms.uColor.value as THREE.Color).lerp(targetPrimary, 0.04);
+      (stMat.uniforms.uColor.value as THREE.Color).lerp(targetPrimary, 0.04);
     }
 
     if (!reducedMotion) {

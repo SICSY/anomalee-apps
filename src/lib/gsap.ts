@@ -10,7 +10,10 @@ export function registerGsap() {
   }
 
   gsap.registerPlugin(ScrollTrigger, SplitText);
-  ScrollTrigger.config({ ignoreMobileResize: true });
+  ScrollTrigger.config({
+    ignoreMobileResize: true,
+    limitCallbacks: true,
+  });
   registered = true;
 }
 

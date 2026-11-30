@@ -254,7 +254,7 @@ export function FloatingElements({
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const pt = useMemo(() => new THREE.Vector3(), []);
   const tangent = useMemo(() => new THREE.Vector3(), []);
-  const yyPt = useMemo(() => new THREE.Vector3(), []);
+  const yyPtRef = useRef(new THREE.Vector3());
   const yyTangent = useMemo(() => new THREE.Vector3(), []);
   const normalVec = useMemo(() => new THREE.Vector3(), []);
   const binormalVec = useMemo(() => new THREE.Vector3(), []);
@@ -394,6 +394,7 @@ export function FloatingElements({
         curve.getTangentAt(progress, tangent).normalize();
 
         if (spiralBlend > 0.001) {
+          const yyPt = yyPtRef.current;
           yyCurve.getPointAt(progress, yyPt);
           yyCurve.getTangentAt(progress, yyTangent).normalize();
           yyPt.applyAxisAngle(upVec, spiralRotY);

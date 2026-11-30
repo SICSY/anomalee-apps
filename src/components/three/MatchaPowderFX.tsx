@@ -122,7 +122,7 @@ const burstFragmentShader = `
 
 export function MatchaPowderFX({
   reducedMotion,
-  mobile,
+  mobile: _mobile,
 }: {
   reducedMotion: boolean;
   mobile: boolean;

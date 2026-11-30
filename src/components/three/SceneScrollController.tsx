@@ -66,14 +66,6 @@ export function SceneScrollController() {
       })
       .filter((trigger): trigger is ScrollTrigger => Boolean(trigger));
 
-    const velocityTrigger = ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      onUpdate: (self) => {
-        sceneState.velocity = self.getVelocity();
-      },
-    });
-
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0 || isInteractiveTarget(event.target)) {
         return;
@@ -139,7 +131,6 @@ export function SceneScrollController() {
       ScrollTrigger.removeEventListener("refresh", onRefresh);
       gsap.killTweensOf(sceneState);
       triggers.forEach((trigger) => trigger.kill());
-      velocityTrigger.kill();
     };
   }, []);
 

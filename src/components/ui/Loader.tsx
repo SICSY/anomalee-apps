@@ -152,6 +152,7 @@ export function Loader({ onComplete }: LoaderProps) {
   const labelTween   = useRef<gsap.core.Tween | null>(null);
 
   /* ── cycle label text ── */
+  const cycleLabelRef = useRef<() => void>(() => {});
   const cycleLabel = useCallback(() => {
     const el = labelRef.current;
     if (!el || exiting.current) return;
@@ -163,12 +164,15 @@ export function Loader({ onComplete }: LoaderProps) {
       { opacity: 1, y: 0, duration: 0.4, ease: "power2.out",
         onComplete: () => {
           if (!exiting.current)
-            gsap.delayedCall(1.4, cycleLabel);
+            gsap.delayedCall(1.4, () => cycleLabelRef.current());
         },
       },
     );
     el.textContent = LABELS[labelIdx.current];
   }, []);
+  useEffect(() => {
+    cycleLabelRef.current = cycleLabel;
+  }, [cycleLabel]);
 
   /* ── exit animation → reveal site ── */
   const exit = useCallback(() => {
